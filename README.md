@@ -1,4 +1,4 @@
-# landing-page-01 — StoreForge Single
+# Website-LandingPage-01 — StoreForge Single
 
 Landing page for selling **one-product websites** to sellers (StoreForge wine-red theme).
 Plain HTML/CSS/JS, no build step.
@@ -26,6 +26,6 @@ Fill `WHATSAPP` (e.g. `8801XXXXXXXXX`) and `FACEBOOK_PAGE` in `config.js`, commi
 
 ## Deploy on Cloudflare Pages
 1. Cloudflare dashboard → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**.
-2. Pick the `landing-page-01` repo.
+2. Pick the `Website-LandingPage-01` repo.
 3. Framework preset: **None**. Build command: *(leave empty)*. Build output directory: `/`.
 4. **Save and Deploy**. Every `git push` to `main` redeploys automatically.
