@@ -130,7 +130,7 @@ export default function Pages() {
             <Field label="Page name" hint="Only you see this. e.g. Aloe Vera Gel – December offer">
               <input className="input" autoFocus value={f.title} onChange={(e) => setF({ ...f, title: e.target.value, slug: f.slug || "" })} />
             </Field>
-            <Field label="Page link" hint={`${location.origin}/p/${slugify(f.slug || f.title) || "your-link"}`}>
+            <Field label="Page link (short English words)" hint={`Your page will be at ${location.origin}/p/${slugify(f.slug || f.title) || "your-link"} — don't paste your Facebook link here.`}>
               <input className="input" placeholder={slugify(f.title) || "aloe-vera-gel"} value={f.slug} onChange={(e) => setF({ ...f, slug: e.target.value })} />
             </Field>
             <Field label="Product">

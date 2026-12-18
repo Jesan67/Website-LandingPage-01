@@ -7,8 +7,12 @@ export const dateOnly = (s: string | Date) =>
   new Date(s).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Dhaka" });
 /** yyyy-mm-dd in Dhaka time */
 export const ymd = (d = new Date()) => new Date(d.getTime() + 6 * 3600e3).toISOString().slice(0, 10);
+/** Page link words: drops pasted web addresses (https://www.facebook.com/...) and keeps short English words */
 export const slugify = (s: string) =>
-  s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50);
+  s.toLowerCase().trim()
+    .replace(/^(https?:\/\/)?(www\.|m\.|web\.)?(facebook\.com|fb\.com|instagram\.com)\/?/, "")
+    .replace(/^https?:\/\//, "").replace(/^www\./, "")
+    .normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50);
 export const daysLeft = (iso: string | null) => (iso ? Math.ceil((new Date(iso).getTime() - Date.now()) / 86400e3) : 0);
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 

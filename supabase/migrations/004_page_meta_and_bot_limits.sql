@@ -1,0 +1,4 @@
+-- Applied to project babszbsxmslzawccyhkw on 19 Dec 2026 (see migration history in Supabase):
+-- * get_page_meta(slug): title/description/image/price for link previews (used by functions/p/[slug].js)
+-- * client_ip(); place_order limits: 5 orders / 10 min and 20 / day per IP
+-- * incomplete_orders.client_ip; save_incomplete: max 10 new checkouts / hour per IP

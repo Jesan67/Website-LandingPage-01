@@ -181,6 +181,7 @@ function OrderForm({ s, ctx }: { s: Section; ctx: Ctx }) {
   const { page, mode } = ctx;
   const d = s.data; const p = page.product; const st = page.settings;
   const [f, setF] = useState({ name: "", phone: "", address: "", area: "inside" as "inside" | "outside", note: "" });
+  const trap = useRef<HTMLInputElement>(null);   // hidden field: real people never fill it, bots usually do
   const [qty, setQty] = useState(1);
   const [busy, setBusy] = useState(false); const [err, setErr] = useState("");
   const [done, setDone] = useState<null | { order_no: number; total: number }>(null);
@@ -207,6 +208,7 @@ function OrderForm({ s, ctx }: { s: Section; ctx: Ctx }) {
     if (!/^01[3-9]\d{8}$/.test(phone)) return setErr("সঠিক মোবাইল নাম্বার লিখুন (01XXXXXXXXX)।");
     if (f.address.trim().length < 5) return setErr("পূর্ণ ঠিকানা লিখুন।");
     if (mode === "preview") return setErr("This is a preview. Publish the page and open its link to place a real order.");
+    if (trap.current?.value) { setDone({ order_no: 0, total }); return; }   // bot: pretend it worked, save nothing
     setBusy(true);
     const eventId = "o_" + uid() + uid();
     const { fbp, fbc } = fbCookies();
@@ -241,6 +243,7 @@ function OrderForm({ s, ctx }: { s: Section; ctx: Ctx }) {
     <Wrap><div id="order" className="scroll-mt-4 rounded-3xl p-5 shadow-xl sm:p-8" style={{ background: "var(--card)", border: "2px solid var(--p)" }}>
       <h2 className="mb-6 text-center text-xl font-bold sm:text-2xl">{d.heading}</h2>
       <form onSubmit={submit} className="grid gap-6 md:grid-cols-2" noValidate>
+        <input ref={trap} type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />
         <div className="space-y-4">
           <p className="font-bold">বিলিং তথ্য</p>
           <label className="block text-sm font-semibold">আপনার নাম *<input className={inputCls + " mt-1.5"} style={inputStyle} value={f.name} onChange={(e) => update("name", e.target.value)} placeholder="আপনার নাম লিখুন" autoComplete="name" /></label>

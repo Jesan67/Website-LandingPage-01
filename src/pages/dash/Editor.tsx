@@ -222,7 +222,7 @@ export default function Editor() {
                     </select>
                   </Field>
                   {!products.length && <Alert kind="info">No products yet. <Link to="/app/products" className="font-semibold underline">Add a product</Link> first.</Alert>}
-                  <Field label="Page link" hint={liveUrl}>
+                  <Field label="Page link (short English words)" hint={`${liveUrl} — e.g. aloe-gel or eid-panjabi`}>
                     <div className="flex items-center rounded-xl border-[1.5px] border-line bg-white pl-3 text-sm focus-within:border-wine-600">
                       <span className="text-ink/45">/p/</span>
                       <input className="w-full bg-transparent px-1 py-2.5 outline-none" value={page.slug} onChange={(e) => change((p) => ({ ...p, slug: slugify(e.target.value) || p.slug }))} />

@@ -1,6 +1,6 @@
 # Cloudflare serves app.html at /app automatically, so rewrite to /app (not /app.html) to avoid a loop.
+# /p/* (seller pages) is handled by functions/p/[slug].js, which adds Facebook link-preview tags.
 /app/*      /app   200
-/p/*        /app   200
 /admin      /app   200
 /admin/*    /app   200
 /admin.html /app/login 301

@@ -107,7 +107,7 @@ export function Signup() {
         <Field label="Password" hint="At least 8 characters."><input className="input" type="password" autoComplete="new-password" value={f.password} onChange={set("password")} /></Field>
         <label className="flex items-start gap-2.5 text-sm text-ink/70">
           <input type="checkbox" className="mt-0.5 h-4 w-4 accent-wine-600" checked={f.agree} onChange={set("agree")} />
-          I agree to the terms of service and privacy policy, and I will only sell legal products.
+          <span>I agree to the <a href="/terms" target="_blank" rel="noopener" className="font-semibold text-wine-700 underline">terms of service</a> and <a href="/privacy" target="_blank" rel="noopener" className="font-semibold text-wine-700 underline">privacy policy</a>, and I will only sell legal products.</span>
         </label>
         {err && <Alert>{err}</Alert>}
         <button className="btn-primary w-full py-3" disabled={busy}>{busy ? "Creating account…" : "Create free account"}</button>
