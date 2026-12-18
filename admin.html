@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin — StoreForge Single requests</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--wine-950:#1f050b;--wine-800:#4a0d1b;--wine-700:#6b1228;--wine-600:#8a1a35;--rose-100:#fbe9ec;--cream:#fdf8f3;--gold-soft:#f3d9a4;--ink:#24121a;--muted:#6f5a62;--line:#eadbd6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--cream);color:var(--ink);min-height:100vh}
+h1,h2{font-family:Fraunces,Georgia,serif}
+.top{background:linear-gradient(135deg,var(--wine-950),var(--wine-800));color:#fff;padding:18px 0}
+.wrap{width:min(1200px,94vw);margin:auto}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.logo{display:flex;align-items:center;gap:.6rem;font-weight:700}
+.mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#a82545,var(--wine-800));display:grid;place-items:center;font-family:Fraunces,serif;color:var(--gold-soft)}
+.btn{font:inherit;font-weight:600;font-size:.88rem;padding:.6rem 1.1rem;border-radius:999px;border:0;cursor:pointer;background:linear-gradient(135deg,var(--wine-600),var(--wine-800));color:#fff}
+.btn.light{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3)}
+.btn.sm{padding:.4rem .8rem;font-size:.8rem}
+.btn.del{background:#fff;color:#a12b2b;border:1px solid #f0caca}
+.login{max-width:400px;margin:12vh auto;background:#fff;border-radius:20px;padding:32px;box-shadow:0 30px 60px -30px rgba(74,13,27,.5)}
+.login h2{margin-bottom:.3rem}.login p{color:var(--muted);font-size:.9rem;margin-bottom:1.2rem}
+input,select,textarea{font:inherit;font-size:.9rem;padding:.7rem .85rem;border-radius:10px;border:1.5px solid var(--line);background:var(--cream);width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--wine-600)}
+.login input{margin-bottom:.8rem}.login .btn{width:100%;padding:.8rem}
+.err{color:#a12b2b;font-size:.88rem;margin-top:.7rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:26px 0}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.stat b{font-family:Fraunces,serif;font-size:1.7rem;color:var(--wine-700);display:block}
+.stat span{font-size:.82rem;color:var(--muted)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.bar input{max-width:280px}.bar select{max-width:180px}
+.list{display:grid;gap:12px;margin-bottom:50px}
+.req{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:18px}
+.req h3{font-size:1.02rem}.meta{font-size:.83rem;color:var(--muted);margin-top:.2rem;word-break:break-word}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;padding:.2rem .6rem;border-radius:999px;background:var(--rose-100);color:var(--wine-700);text-transform:uppercase;letter-spacing:.05em}
+.req a{color:var(--wine-600)}
+.msg{font-size:.86rem;background:var(--cream);border-radius:10px;padding:.6rem .75rem;white-space:pre-wrap;word-break:break-word}
+.act{display:grid;gap:8px;align-content:start}
+.act textarea{min-height:60px;font-size:.84rem}
+.act .row{display:flex;gap:8px}
+.empty{text-align:center;color:var(--muted);padding:50px}
+@media(max-width:820px){.req{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+  <div class="logo"><span class="mark">SF</span> StoreForge Single · Admin</div>
+  <div style="display:flex;gap:8px;align-items:center"><span id="who" style="font-size:.85rem;opacity:.8"></span><button class="btn light" id="logout" hidden>Log out</button></div>
+</div></div>
+
+<div id="loginView" hidden>
+  <form class="login" id="loginForm">
+    <h2>Admin sign in</h2>
+    <p>Use your StoreForge super-admin account.</p>
+    <input type="email" id="email" placeholder="Email" required autocomplete="username">
+    <input type="password" id="password" placeholder="Password" required autocomplete="current-password">
+    <button class="btn" type="submit">Sign in</button>
+    <div class="err" id="loginErr"></div>
+  </form>
+</div>
+
+<div id="appView" class="wrap" hidden>
+  <div class="stats" id="stats"></div>
+  <div class="bar">
+    <input id="search" placeholder="Search name, phone, product…">
+    <select id="filter"><option value="">All statuses</option></select>
+    <button class="btn" id="refresh">Refresh</button>
+  </div>
+  <div class="list" id="list"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+(function(){
+  var C = window.SF_CONFIG;
+  var sb = supabase.createClient(C.SUPABASE_URL, C.SUPABASE_KEY);
+  var STATUSES = ['new','contacted','paid','building','live','cancelled'];
+  var PRICES = {starter:1499, growth:2999, pro:4999};
+  var rows = [];
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+  STATUSES.forEach(function(s){ $('filter').insertAdjacentHTML('beforeend','<option value="'+s+'">'+s+'</option>'); });
+
+  function showLogin(){ $('loginView').hidden = false; $('appView').hidden = true; $('logout').hidden = true; $('who').textContent = ''; }
+  async function showApp(user){
+    $('loginView').hidden = true; $('appView').hidden = false; $('logout').hidden = false; $('who').textContent = user.email;
+    await load();
+  }
+
+  async function load(){
+    var r = await sb.from('onepage_requests').select('*').order('created_at', {ascending:false});
+    if (r.error){ $('list').innerHTML = '<div class="empty">Could not load: '+esc(r.error.message)+'</div>'; return; }
+    rows = r.data || [];
+    if (!rows.length && !(await isAdmin())) {
+      $('list').innerHTML = '<div class="empty">This account is not a StoreForge admin, so no requests are visible.</div>';
+      $('stats').innerHTML = ''; return;
+    }
+    render();
+  }
+  async function isAdmin(){ var r = await sb.rpc('is_admin'); return !r.error && r.data === true; }
+
+  function render(){
+    var by = function(s){ return rows.filter(function(x){ return x.status === s; }).length; };
+    var earned = rows.filter(function(x){ return ['paid','building','live'].indexOf(x.status) > -1; }).reduce(function(a,x){ return a + (PRICES[x.plan]||0); }, 0);
+    $('stats').innerHTML =
+      '<div class="stat"><b>'+rows.length+'</b><span>Total requests</span></div>'+
+      '<div class="stat"><b>'+by('new')+'</b><span>New, not contacted</span></div>'+
+      '<div class="stat"><b>'+(by('paid')+by('building'))+'</b><span>Paid / building</span></div>'+
+      '<div class="stat"><b>'+by('live')+'</b><span>Live pages</span></div>'+
+      '<div class="stat"><b>৳'+earned.toLocaleString()+'</b><span>Value of paid plans</span></div>';
+    var q = $('search').value.trim().toLowerCase(), f = $('filter').value;
+    var shown = rows.filter(function(x){
+      if (f && x.status !== f) return false;
+      if (!q) return true;
+      return [x.full_name,x.phone,x.product_name,x.business_name].join(' ').toLowerCase().indexOf(q) > -1;
+    });
+    if (!shown.length){ $('list').innerHTML = '<div class="empty">No requests yet.</div>'; return; }
+    $('list').innerHTML = shown.map(function(x){
+      var wa = x.phone.replace(/^\+?88/,'').replace(/^0/,'880');
+      var fb = x.facebook_page ? (/^https?:\/\//.test(x.facebook_page) ? x.facebook_page : 'https://' + x.facebook_page) : '';
+      return '<div class="req" data-id="'+x.id+'">'+
+        '<div><span class="tag">'+esc(x.plan)+' · ৳'+(PRICES[x.plan]||0).toLocaleString()+'</span>'+
+          '<h3 style="margin-top:.5rem">'+esc(x.full_name)+(x.business_name?' · '+esc(x.business_name):'')+'</h3>'+
+          '<div class="meta">📞 <a href="tel:'+esc(x.phone)+'">'+esc(x.phone)+'</a> · <a target="_blank" rel="noopener" href="https://wa.me/'+esc(wa)+'">WhatsApp</a>'+
+          (fb ? ' · <a target="_blank" rel="noopener noreferrer" href="'+esc(fb)+'">Facebook</a>' : '')+'</div>'+
+          '<div class="meta">'+new Date(x.created_at).toLocaleString()+'</div></div>'+
+        '<div><div class="meta" style="margin:0 0 .4rem"><b>Product:</b> '+esc(x.product_name)+'</div>'+
+          (x.message ? '<div class="msg">'+esc(x.message)+'</div>' : '<div class="meta">No message</div>')+'</div>'+
+        '<div class="act"><select class="st">'+STATUSES.map(function(s){ return '<option'+(s===x.status?' selected':'')+'>'+s+'</option>'; }).join('')+'</select>'+
+          '<textarea class="note" placeholder="Private note (bKash TrxID, page link…)">'+esc(x.admin_note||'')+'</textarea>'+
+          '<div class="row"><button class="btn sm save">Save</button><button class="btn sm del">Delete</button></div></div>'+
+      '</div>';
+    }).join('');
+  }
+
+  $('list').addEventListener('click', async function(e){
+    var card = e.target.closest('.req'); if (!card) return;
+    var id = card.dataset.id;
+    if (e.target.classList.contains('save')){
+      e.target.textContent = 'Saving…';
+      var r = await sb.from('onepage_requests').update({ status: card.querySelector('.st').value, admin_note: card.querySelector('.note').value || null }).eq('id', id);
+      e.target.textContent = r.error ? 'Error' : 'Saved ✓';
+      if (!r.error){ var row = rows.find(function(x){ return x.id === id; }); row.status = card.querySelector('.st').value; row.admin_note = card.querySelector('.note').value; setTimeout(render, 700); }
+    }
+    if (e.target.classList.contains('del')){
+      if (!confirm('Delete this request permanently?')) return;
+      var d = await sb.from('onepage_requests').delete().eq('id', id);
+      if (!d.error){ rows = rows.filter(function(x){ return x.id !== id; }); render(); } else alert(d.error.message);
+    }
+  });
+  $('search').addEventListener('input', render);
+  $('filter').addEventListener('change', render);
+  $('refresh').addEventListener('click', load);
+
+  $('loginForm').addEventListener('submit', async function(e){
+    e.preventDefault(); $('loginErr').textContent = '';
+    var r = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('password').value });
+    if (r.error) $('loginErr').textContent = r.error.message; else showApp(r.data.user);
+  });
+  $('logout').addEventListener('click', async function(){ await sb.auth.signOut(); showLogin(); });
+
+  sb.auth.getSession().then(function(r){ var s = r.data.session; if (s) showApp(s.user); else showLogin(); });
+})();
+</script>
+</body>
+</html>
