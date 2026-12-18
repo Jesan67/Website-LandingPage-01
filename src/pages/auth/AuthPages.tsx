@@ -7,15 +7,14 @@ import { Alert, Field, Logo, PageLoader } from "../../components/ui";
 
 function Shell({ title, sub, children }: { title: string; sub?: string; children: ReactNode }) {
   return (
-    <div className="grid min-h-screen lg:grid-cols-[1fr_1.05fr]">
-      <div className="relative hidden overflow-hidden bg-gradient-to-br from-wine-950 via-wine-800 to-wine-700 p-12 text-white lg:flex lg:flex-col">
-        <div className="pointer-events-none absolute inset-0 opacity-30" style={{ backgroundImage: "radial-gradient(rgba(255,255,255,.12) 1px, transparent 1px)", backgroundSize: "24px 24px" }} />
-        <a href="/" className="relative"><Logo light /></a>
+    <div className="grid min-h-screen bg-white lg:grid-cols-[1fr_1.05fr]">
+      <div className="relative m-4 hidden overflow-hidden rounded-[32px] p-12 text-white lg:flex lg:flex-col" style={{ background: "radial-gradient(ellipse at 80% 90%, #8d1a2d66 0%, transparent 45%), linear-gradient(155deg, #1c0307 5%, #3a0710 55%, #4a0611)" }}>
+                <a href="/" className="relative"><Logo light /></a>
         <div className="relative mt-auto max-w-md">
-          <p className="font-serif text-4xl font-semibold leading-tight">One product.<br />One page.<br /><em className="text-gold-soft">Real orders.</em></p>
+          <p className="text-[44px] font-semibold leading-[1.02] tracking-[-0.03em]">One product.<br />One page.<br /><em className="font-serif font-normal text-rose-200">real orders.</em></p>
           <ul className="mt-8 space-y-3 text-white/80">
             {["Ready Bangla templates for any product", "Cash on Delivery order form with delivery charge", "Incomplete-order capture, fraud check & courier booking", "Facebook Pixel + Conversions API built in"].map((t) => (
-              <li key={t} className="flex gap-3"><CheckCircle2 className="mt-0.5 h-5 w-5 flex-none text-gold" />{t}</li>
+              <li key={t} className="flex gap-3"><CheckCircle2 className="mt-0.5 h-5 w-5 flex-none text-rose-200" />{t}</li>
             ))}
           </ul>
           <p className="mt-8 font-bn text-rose-100">৭ দিন ফ্রি — কোনো কার্ড লাগবে না।</p>
@@ -24,7 +23,7 @@ function Shell({ title, sub, children }: { title: string; sub?: string; children
       <div className="flex items-center justify-center px-5 py-10">
         <div className="w-full max-w-md">
           <a href="/" className="mb-8 inline-block lg:hidden"><Logo /></a>
-          <h1 className="font-serif text-3xl font-semibold">{title}</h1>
+          <h1 className="text-[34px] font-bold leading-tight tracking-tight">{title}</h1>
           {sub && <p className="mt-1.5 text-ink/60">{sub}</p>}
           <div className="mt-7">{children}</div>
         </div>
@@ -55,7 +54,7 @@ export function Login() {
         <div className="text-right text-sm"><Link to="/app/forgot" className="font-medium text-wine-600 hover:underline">Forgot password?</Link></div>
         {err && <Alert>{err}</Alert>}
         <button className="btn-primary w-full py-3" disabled={busy}>{busy ? "Logging in…" : "Log in"}</button>
-        <p className="text-center text-sm text-ink/60">New here? <Link to="/app/signup" className="font-semibold text-wine-600 hover:underline">Start your free trial</Link></p>
+        <p className="text-center text-sm text-ink/60">New here? <Link to="/app/signup" className="font-semibold text-wine-700 hover:underline">Start your free trial</Link></p>
       </form>
     </Shell>
   );
@@ -112,7 +111,7 @@ export function Signup() {
         </label>
         {err && <Alert>{err}</Alert>}
         <button className="btn-primary w-full py-3" disabled={busy}>{busy ? "Creating account…" : "Create free account"}</button>
-        <p className="text-center text-sm text-ink/60">Already have an account? <Link to="/app/login" className="font-semibold text-wine-600 hover:underline">Log in</Link></p>
+        <p className="text-center text-sm text-ink/60">Already have an account? <Link to="/app/login" className="font-semibold text-wine-700 hover:underline">Log in</Link></p>
       </form>
     </Shell>
   );
@@ -136,7 +135,7 @@ export function Forgot() {
           <button className="btn-primary w-full py-3" disabled={busy}>{busy ? "Sending…" : "Send reset link"}</button>
         </form>
       )}
-      <p className="mt-5 text-center text-sm"><Link to="/app/login" className="font-semibold text-wine-600 hover:underline">Back to log in</Link></p>
+      <p className="mt-5 text-center text-sm"><Link to="/app/login" className="font-semibold text-wine-700 hover:underline">Back to log in</Link></p>
     </Shell>
   );
 }

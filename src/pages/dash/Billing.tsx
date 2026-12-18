@@ -43,7 +43,7 @@ export default function Billing() {
       <div className="grid gap-5 lg:grid-cols-[1.2fr_1fr]">
         <div className="card p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div><p className="text-sm text-ink/60">Your plan</p><p className="font-serif text-2xl font-semibold">{plan.label}</p></div>
+            <div><p className="text-sm text-ink/60">Your plan</p><p className="text-2xl font-bold tracking-tight">{plan.label}</p></div>
             <div className="text-right"><p className="text-sm text-ink/60">{plan.active ? "Active until" : "Ended on"}</p><p className="font-semibold">{dateOnly(end)}</p>{plan.active && <p className="text-xs text-ink/55">{plan.daysLeft} days left</p>}</div>
           </div>
           <div className="mt-5 rounded-2xl bg-cream p-4">

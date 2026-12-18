@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from "react";
-import { Loader2, X } from "lucide-react";
+import { Loader2, ShoppingBag, X } from "lucide-react";
 import { STATUS_STYLE } from "../lib/format";
 
 export function Spinner({ className = "" }: { className?: string }) {
@@ -37,7 +37,7 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-wine-950/60 p-4 backdrop-blur-sm" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className={"my-8 w-full rounded-2xl bg-white shadow-2xl " + (wide ? "max-w-5xl" : "max-w-lg")}>
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
-          <h3 className="font-serif text-lg font-semibold">{title}</h3>
+          <h3 className="text-lg font-bold tracking-tight">{title}</h3>
           <button onClick={onClose} className="rounded-full p-1.5 hover:bg-cream" aria-label="Close"><X className="h-5 w-5" /></button>
         </div>
         <div className="p-5">{children}</div>
@@ -61,7 +61,7 @@ export function StatCard({ label, value, sub, accent }: { label: string; value: 
       <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink/55">
         {accent && <span className="h-2 w-2 rounded-full" style={{ background: accent }} />}{label}
       </div>
-      <div className="mt-1.5 font-serif text-2xl font-semibold text-wine-800">{value}</div>
+      <div className="mt-1.5 text-2xl font-bold tracking-tight text-wine-800">{value}</div>
       {sub && <div className="mt-0.5 text-xs text-ink/55">{sub}</div>}
     </div>
   );
@@ -70,7 +70,7 @@ export function PageHeader({ title, text, actions }: { title: string; text?: str
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="font-serif text-2xl font-semibold text-ink">{title}</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-ink">{title}</h1>
         {text && <p className="mt-0.5 text-sm text-ink/60">{text}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -80,7 +80,7 @@ export function PageHeader({ title, text, actions }: { title: string; text?: str
 export function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label?: string }) {
   return (
     <button type="button" onClick={() => onChange(!checked)} className="inline-flex items-center gap-2 text-sm" aria-pressed={checked}>
-      <span className={"relative h-6 w-11 rounded-full transition " + (checked ? "bg-wine-600" : "bg-gray-300")}>
+      <span className={"relative h-6 w-11 rounded-full transition " + (checked ? "bg-wine-700" : "bg-gray-300")}>
         <span className={"absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition " + (checked ? "left-[22px]" : "left-0.5")} />
       </span>
       {label}
@@ -90,10 +90,10 @@ export function Toggle({ checked, onChange, label }: { checked: boolean; onChang
 export function Logo({ light = false }: { light?: boolean }) {
   return (
     <span className="flex items-center gap-2.5">
-      <span className="grid h-9 w-9 place-items-center rounded-xl border border-gold-soft/40 bg-gradient-to-br from-wine-500 to-wine-800 font-serif font-bold text-gold-soft">SF</span>
-      <span className={"leading-tight " + (light ? "text-white" : "text-ink")}>
-        <b className="block text-[15px]">StoreForge</b>
-        <small className="block text-[10px] font-semibold uppercase tracking-[.18em] text-gold">Pages</small>
+      <span className="grid h-9 w-9 place-items-center rounded-xl bg-wine-700 text-white shadow-wine"><ShoppingBag className="h-[18px] w-[18px]" /></span>
+      <span className="leading-none">
+        <b className={"block text-[19px] font-bold tracking-tight " + (light ? "text-white" : "text-wine-700")}>StoreForge</b>
+        <small className={"mt-0.5 block text-[10px] font-semibold uppercase tracking-[.2em] " + (light ? "text-white/60" : "text-mut")}>Pages</small>
       </span>
     </span>
   );

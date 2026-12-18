@@ -27,7 +27,7 @@ export default function PublicPage() {
   if (page === undefined) return <PageLoader />;
   if (page === null) return (
     <div className="grid min-h-screen place-items-center bg-cream px-6 text-center">
-      <div><p className="font-serif text-5xl text-wine-700">404</p><p className="mt-3 text-lg font-semibold">This page is not available.</p>
+      <div><p className="text-5xl font-bold tracking-tight text-wine-700">404</p><p className="mt-3 text-lg font-semibold">This page is not available.</p>
         <p className="mt-1 font-bn text-ink/60">পেজটি এখন পাওয়া যাচ্ছে না।</p></div>
     </div>
   );

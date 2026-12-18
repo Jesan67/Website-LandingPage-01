@@ -27,7 +27,7 @@ export const TEMPLATES: Template[] = [
   {
     id: "fashion", name: "Fashion & clothing", category: "Fashion",
     description: "Big photos, gallery and size info. For panjabi, saree, three-piece, shoes.",
-    theme: { primary: "#8a1a35", accent: "#e8c27a", bg: "#fdf8f3", font: "bn" },
+    theme: { primary: "#6b0f1e", accent: "#e8c27a", bg: "#faf9f7", font: "bn" },
     build: () => [
       newSection("announcement", { text: "✨ ঈদ কালেকশন ২০২৬ — ২টি নিলে ডেলিভারি ফ্রি", style: "dark" }),
       newSection("hero", { badge: "নতুন কালেকশন", headline: "প্রিমিয়াম কটন পাঞ্জাবি — আরামে ও স্টাইলে সেরা", subheadline: "নিজস্ব কারখানায় তৈরি, প্রতিটি সেলাই যত্নে করা।", layout: "split" }),
@@ -72,7 +72,7 @@ export const TEMPLATES: Template[] = [
   {
     id: "blank", name: "Start blank", category: "Basic",
     description: "Only a hero and an order form. Add the sections you want.",
-    theme: { primary: "#8a1a35", accent: "#e8c27a", bg: "#ffffff", font: "bn" },
+    theme: { primary: "#6b0f1e", accent: "#e8c27a", bg: "#ffffff", font: "bn" },
     build: () => [newSection("hero"), newSection("order_form")],
   },
 ];

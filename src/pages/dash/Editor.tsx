@@ -235,12 +235,12 @@ export default function Editor() {
                   </div>
                   <Field label="Font">
                     <select className="input" value={page.theme.font ?? "bn"} onChange={(e) => change((p) => ({ ...p, theme: { ...p.theme, font: e.target.value as "bn" } }))}>
-                      <option value="bn">Bangla (Hind Siliguri)</option><option value="sans">Modern (Inter)</option><option value="serif">Elegant (Fraunces)</option>
+                      <option value="bn">Bangla (Noto Sans Bengali)</option><option value="sans">Modern (Inter Tight)</option><option value="serif">Elegant (Instrument Serif)</option>
                     </select>
                   </Field>
                   <Toggle checked={!!page.theme.dark} onChange={(v) => change((p) => ({ ...p, theme: { ...p.theme, dark: v } }))} label="Dark page" />
                   <div className="flex flex-wrap gap-2 pt-2">
-                    {[["#8a1a35", "#e8c27a", "#fdf8f3"], ["#16a34a", "#f5d06f", "#f6fbf6"], ["#2563eb", "#22d3ee", "#f5f8ff"], ["#b45309", "#fbbf24", "#fffaf0"], ["#db2777", "#f9a8d4", "#fff5f9"], ["#111827", "#f59e0b", "#ffffff"]].map((c) => (
+                    {[["#6b0f1e", "#e8c27a", "#faf9f7"], ["#16a34a", "#f5d06f", "#f6fbf6"], ["#2563eb", "#22d3ee", "#f5f8ff"], ["#b45309", "#fbbf24", "#fffaf0"], ["#db2777", "#f9a8d4", "#fff5f9"], ["#111827", "#f59e0b", "#ffffff"]].map((c) => (
                       <button key={c[0]} onClick={() => change((p) => ({ ...p, theme: { ...p.theme, primary: c[0], accent: c[1], bg: c[2], dark: false } }))}
                         className="flex overflow-hidden rounded-full border border-line" title="Use these colours">
                         {c.map((x) => <span key={x} className="h-6 w-5" style={{ background: x }} />)}</button>))}
@@ -255,7 +255,7 @@ export default function Editor() {
         <div className={"min-w-0 flex-1 overflow-y-auto bg-[#e9e2de] p-4 scrollbar-thin " + (mobilePreview ? "block" : "max-md:hidden")}
           onClick={(e) => { const el = (e.target as HTMLElement).closest("[data-section]"); if (el) { setSelected(el.getAttribute("data-section")); } }}>
           <div className={"mx-auto overflow-hidden rounded-2xl bg-white shadow-xl transition-all " + (device === "mobile" ? "max-w-[400px]" : "max-w-[1000px]")}>
-            <style>{`[data-section="${selected}"]{outline:3px solid #8a1a35;outline-offset:-3px}[data-section]{cursor:pointer}[data-section]:hover{outline:2px dashed #a82545;outline-offset:-2px}`}</style>
+            <style>{`[data-section="${selected}"]{outline:3px solid #6b0f1e;outline-offset:-3px}[data-section]{cursor:pointer}[data-section]:hover{outline:2px dashed #a82545;outline-offset:-2px}`}</style>
             <PageView page={preview} mode="preview" />
           </div>
         </div>

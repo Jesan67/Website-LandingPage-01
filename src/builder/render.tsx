@@ -17,7 +17,7 @@ function themeVars(t: Theme): CSSProperties {
     ["--fg" as string]: dark ? "#e8edf5" : "#24121a", ["--muted" as string]: dark ? "#9aa6b8" : "#6f5a62",
     ["--card" as string]: dark ? "#141d2e" : "#ffffff", ["--line" as string]: dark ? "#24324a" : "#eadbd6",
     background: t.bg, color: dark ? "#e8edf5" : "#24121a",
-    fontFamily: t.font === "serif" ? "Fraunces, 'Hind Siliguri', serif" : t.font === "sans" ? "Inter, 'Hind Siliguri', sans-serif" : "'Hind Siliguri', Inter, sans-serif",
+    fontFamily: t.font === "serif" ? "'Instrument Serif', 'Noto Sans Bengali', serif" : t.font === "sans" ? "'Inter Tight', 'Noto Sans Bengali', sans-serif" : "'Noto Sans Bengali', 'Inter Tight', sans-serif",
   };
 }
 

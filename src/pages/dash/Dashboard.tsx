@@ -23,11 +23,11 @@ export function DailyChart({ data, from, to }: { data: Report["daily"]; from: st
     <div className="h-64">
       <ResponsiveContainer>
         <BarChart data={days} margin={{ left: -10, right: 8 }}>
-          <CartesianGrid vertical={false} stroke="#eadbd6" />
+          <CartesianGrid vertical={false} stroke="#ebe6e3" />
           <XAxis dataKey="day" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
           <YAxis tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
           <Tooltip formatter={(v) => [taka(Number(v)), "Sales"]} labelFormatter={(l) => `Day ${l}`} cursor={{ fill: "#fbe9ec" }} />
-          <Bar dataKey="amount" fill="#8a1a35" radius={[6, 6, 0, 0]} />
+          <Bar dataKey="amount" fill="#6b0f1e" radius={[6, 6, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>

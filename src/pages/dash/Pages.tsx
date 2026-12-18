@@ -92,9 +92,9 @@ export default function Pages() {
                   <span className={"chip " + (p.published ? "bg-emerald-100 text-emerald-800" : "bg-gray-100 text-gray-600")}>{p.published ? "Live" : "Draft"}</span>
                 </div>
                 <div className="my-4 grid grid-cols-3 rounded-xl bg-cream py-2.5 text-center">
-                  <div><b className="block font-serif text-lg">{p.views}</b><span className="text-[11px] text-ink/55">Views</span></div>
-                  <div><b className="block font-serif text-lg">{p.orders}</b><span className="text-[11px] text-ink/55">Orders</span></div>
-                  <div><b className="block font-serif text-lg">{conv}%</b><span className="text-[11px] text-ink/55">Converted</span></div>
+                  <div><b className="block text-lg font-bold tracking-tight">{p.views}</b><span className="text-[11px] text-ink/55">Views</span></div>
+                  <div><b className="block text-lg font-bold tracking-tight">{p.orders}</b><span className="text-[11px] text-ink/55">Orders</span></div>
+                  <div><b className="block text-lg font-bold tracking-tight">{conv}%</b><span className="text-[11px] text-ink/55">Converted</span></div>
                 </div>
                 <p className="mb-3 text-xs text-ink/50">Edited {dateOnly(p.updated_at)} · {products.find((x) => x.id === p.product_id)?.name ?? "No product"}</p>
                 <div className="mt-auto flex flex-wrap gap-1.5">

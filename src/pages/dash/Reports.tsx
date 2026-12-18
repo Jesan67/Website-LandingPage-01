@@ -34,7 +34,7 @@ export default function Reports() {
           <div className="mt-5 grid gap-2 sm:grid-cols-4 lg:grid-cols-8">
             {STATUSES.map((s) => (
               <div key={s} className="card p-3"><span className={"chip capitalize " + STATUS_STYLE[s]}>{s}</span>
-                <b className="mt-2 block font-serif text-xl">{rep.by_status[s]?.count ?? 0}</b><span className="text-xs text-ink/55">{taka(rep.by_status[s]?.amount ?? 0)}</span></div>))}
+                <b className="mt-2 block text-xl font-bold tracking-tight">{rep.by_status[s]?.count ?? 0}</b><span className="text-xs text-ink/55">{taka(rep.by_status[s]?.amount ?? 0)}</span></div>))}
           </div>
           <div className="card mt-5 p-5"><p className="mb-3 font-semibold">Sales per day</p><DailyChart data={rep.daily} from={from} to={to} /></div>
           <div className="mt-5 grid gap-5 lg:grid-cols-2">
