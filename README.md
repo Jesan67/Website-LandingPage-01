@@ -1,31 +1,33 @@
-# Website-LandingPage-01 — StoreForge Single
+# StoreForge Pages
 
-Landing page for selling **one-product websites** to sellers (StoreForge wine-red theme).
-Plain HTML/CSS/JS, no build step.
+A landing-page builder for Bangladeshi Facebook sellers, in the StoreForge wine-red style.
+Sellers sign up (7-day free trial), pick a Bangla template, edit sections, publish, and take Cash on Delivery orders.
 
-## Files
-| File | What it is |
-|---|---|
-| `index.html` | The public landing page (hero, how it works, features, pricing, FAQ, order form) |
-| `admin.html` | Your admin page: see and manage seller requests |
-| `config.js` | Settings: Supabase keys, support email, WhatsApp number, Facebook page link |
-| `_headers` | Security headers for Cloudflare |
+**Live:** https://landing-page-01-eav.pages.dev · **App:** `/app` · **Product pages:** `/p/<link>`
 
-## How requests work
-The order form saves to the `onepage_requests` table in the StoreForge Supabase project.
-- Anyone can **send** a request, nobody can read them from the public site.
-- Only an account where `is_admin()` is true (your StoreForge super admin) can see, update or delete them on `/admin.html`.
-- Statuses: `new → contacted → paid → building → live` (or `cancelled`).
+## What's inside
+- **Marketing page** – `public/index.html` (plain HTML, served at `/`)
+- **App** – React + Vite + TypeScript + Tailwind (`app.html`, `src/`)
+  - Sign up / log in / reset password (email)
+  - Dashboard, Orders (status, bulk update, CSV, fraud check, courier booking), Incomplete orders, Reports
+  - Landing pages with a **section editor** (17 section types, live phone/desktop preview, autosave) and 5 templates
+  - Products, Images (auto-compressed uploads), Settings, Billing (bKash Send Money + TrxID), Super admin
+  - Public page `/p/:slug` with Bangla COD order form, delivery areas, incomplete-order capture, Facebook Pixel
+- **Database** – Supabase project `storeforge-pages` (`supabase/migrations`). Prices are worked out on the server; RLS keeps every seller's data private; secret keys are never readable from the browser.
+- **Edge Functions** – `courier` (Steadfast & Pathao booking, status, Pathao fraud check) and `capi` (Facebook Conversions API Purchase, de-duplicated with the Pixel).
 
-## Change prices or text
-Prices are in `index.html` (search for `৳1,499`, `৳2,999`, `৳4,999`) and in `admin.html` (`PRICES`). Keep both the same.
-The form's plan buttons are also in `index.html` (search for `plan-pick`).
+## Run locally
+```
+npm install
+npm run dev        # open http://localhost:5173/app.html
+```
 
-## Add WhatsApp / Facebook buttons
-Fill `WHATSAPP` (e.g. `8801XXXXXXXXX`) and `FACEBOOK_PAGE` in `config.js`, commit and push.
+## Deploy (Cloudflare Pages)
+Build command `npm run build`, output directory `dist`. `public/_redirects` sends `/app/*` and `/p/*` to the app.
 
-## Deploy on Cloudflare Pages
-1. Cloudflare dashboard → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**.
-2. Pick the `Website-LandingPage-01` repo.
-3. Framework preset: **None**. Build command: *(leave empty)*. Build output directory: `/`.
-4. **Save and Deploy**. Every `git push` to `main` redeploys automatically.
+## Make yourself super admin
+Sign up in the app, then in Supabase SQL editor:
+```sql
+update public.profiles set is_admin = true where id = (select id from auth.users where email = 'you@example.com');
+```
+Then open **Super admin** → Platform settings and add your bKash number.

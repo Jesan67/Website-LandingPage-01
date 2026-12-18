@@ -1,0 +1,20 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { scroll-behavior: smooth; }
+body { @apply bg-cream text-ink antialiased; }
+@layer components {
+.input { @apply w-full rounded-xl border-[1.5px] border-line bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-wine-600 focus:ring-4 focus:ring-wine-600/10 disabled:opacity-60; }
+.label { @apply mb-1.5 block text-[13px] font-semibold text-ink; }
+.card { @apply rounded-2xl border border-line bg-white; }
+.btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60; }
+.btn-primary { @apply btn bg-gradient-to-br from-wine-600 to-wine-800 text-white shadow-wine hover:brightness-110; }
+.btn-gold { @apply btn bg-gradient-to-br from-gold-soft to-gold text-wine-900 hover:brightness-105; }
+.btn-ghost { @apply btn border border-line bg-white text-ink hover:border-wine-600 hover:text-wine-700; }
+.btn-danger { @apply btn border border-red-200 bg-white text-red-700 hover:bg-red-50; }
+.btn-sm { @apply px-3 py-1.5 text-xs; }
+.chip { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold; }
+}
+.scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+.scrollbar-thin::-webkit-scrollbar-thumb { background: #d9c7c2; border-radius: 9px; }
