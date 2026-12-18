@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { friendlyError, supabase } from "../../lib/supabase";
+import { friendlyError, me, supabase } from "../../lib/supabase";
 import { planStatus, useAuth } from "../../lib/auth";
 import { Alert, Field, PageHeader, PageLoader } from "../../components/ui";
 import { dateOnly, dateTime, taka } from "../../lib/format";
@@ -15,7 +15,7 @@ export default function Billing() {
   const [f, setF] = useState({ sender: "", trxid: "" });
   const [busy, setBusy] = useState(false); const [err, setErr] = useState(""); const [ok, setOk] = useState("");
   const load = async () => {
-    const [p, b] = await Promise.all([supabase.from("platform_settings").select("*").single(), supabase.from("bill_payments").select("*").order("created_at", { ascending: false })]);
+    const [p, b] = await Promise.all([supabase.from("platform_settings").select("*").single(), supabase.from("bill_payments").select("*").eq("seller_id", me.id).order("created_at", { ascending: false })]);
     setPl(p.data as Platform); setRows((b.data as Payment[]) ?? []);
   };
   useEffect(() => { load(); }, []);

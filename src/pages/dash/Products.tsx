@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ImagePlus, Package, Pencil, Plus, Trash2 } from "lucide-react";
-import { friendlyError, supabase } from "../../lib/supabase";
+import { friendlyError, me, supabase } from "../../lib/supabase";
 import { useAuth } from "../../lib/auth";
 import type { Product } from "../../lib/types";
 import { ImagePickerModal } from "../../components/ImageLibrary";
@@ -17,7 +17,7 @@ export default function Products() {
   const [picker, setPicker] = useState(false);
   const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
 
-  const load = () => supabase.from("products").select("*").order("created_at", { ascending: false }).then(({ data }) => setItems((data as Product[]) ?? []));
+  const load = () => supabase.from("products").select("*").eq("seller_id", me.id).order("created_at", { ascending: false }).then(({ data }) => setItems((data as Product[]) ?? []));
   useEffect(() => { load(); }, []);
 
   const open = (p: Product | "new") => {

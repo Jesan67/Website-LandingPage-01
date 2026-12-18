@@ -34,3 +34,6 @@ export function friendlyError(e: unknown): string {
   if (/rate limit/i.test(m)) return "Too many tries. Please wait a few minutes and try again.";
   return m || "Something went wrong. Please try again.";
 }
+
+/** The signed-in user id, kept in sync by AuthProvider. Seller screens filter by it so an admin only sees their own shop there. */
+export const me = { id: "" };

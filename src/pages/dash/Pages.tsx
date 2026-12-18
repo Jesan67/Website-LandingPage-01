@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Check, Copy, ExternalLink, FileStack, Pencil, Plus, Trash2 } from "lucide-react";
-import { friendlyError, supabase } from "../../lib/supabase";
+import { friendlyError, me, supabase } from "../../lib/supabase";
 import { useAuth } from "../../lib/auth";
 import type { Page, Product } from "../../lib/types";
 import { TEMPLATES, type Template } from "../../builder/templates";
@@ -34,9 +34,9 @@ export default function Pages() {
 
   const load = async () => {
     const [p, pr, o] = await Promise.all([
-      supabase.from("pages").select("*").order("updated_at", { ascending: false }),
-      supabase.from("products").select("*").eq("active", true).order("created_at", { ascending: false }),
-      supabase.from("orders").select("page_id"),
+      supabase.from("pages").select("*").eq("seller_id", me.id).order("updated_at", { ascending: false }),
+      supabase.from("products").select("*").eq("seller_id", me.id).eq("active", true).order("created_at", { ascending: false }),
+      supabase.from("orders").select("page_id").eq("seller_id", me.id),
     ]);
     const counts: Record<string, number> = {};
     (o.data ?? []).forEach((r: { page_id: string | null }) => { if (r.page_id) counts[r.page_id] = (counts[r.page_id] ?? 0) + 1; });

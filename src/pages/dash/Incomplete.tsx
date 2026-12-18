@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { MessageCircle, Phone, TimerReset } from "lucide-react";
-import { supabase } from "../../lib/supabase";
+import { me, supabase } from "../../lib/supabase";
 import { Empty, PageHeader, PageLoader } from "../../components/ui";
 import { dateTime } from "../../lib/format";
 
@@ -9,7 +9,7 @@ interface Row { id: string; page_id: string; customer_name: string | null; phone
 export default function Incomplete() {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [tab, setTab] = useState("open");
-  const load = () => supabase.from("incomplete_orders").select("*, pages(title)").eq("status", tab).order("updated_at", { ascending: false }).limit(200)
+  const load = () => supabase.from("incomplete_orders").select("*, pages(title)").eq("seller_id", me.id).eq("status", tab).order("updated_at", { ascending: false }).limit(200)
     .then(({ data }) => setRows((data as Row[]) ?? []));
   useEffect(() => { setRows(null); load(); }, [tab]); // eslint-disable-line
   const mark = async (id: string, status: string) => { await supabase.from("incomplete_orders").update({ status }).eq("id", id); load(); };

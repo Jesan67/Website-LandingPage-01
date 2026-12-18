@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { supabase } from "../lib/supabase";
 import { Link, NavLink, Navigate, Outlet, useLocation } from "react-router-dom";
 import {
-  BarChart3, CreditCard, FileStack, Image as ImageIcon, LayoutDashboard, LogOut, Menu, Package, Settings, ShieldCheck, ShoppingBag, TimerReset, X,
+  BarChart3, CreditCard, FileStack, Share2, Image as ImageIcon, LayoutDashboard, LogOut, Menu, Package, Settings, ShieldCheck, ShoppingBag, TimerReset, X,
 } from "lucide-react";
 import { planStatus, useAuth } from "../lib/auth";
 import { Logo, PageLoader } from "../components/ui";
@@ -14,6 +15,7 @@ const NAV = [
   { to: "/app/pages", label: "Landing pages", icon: FileStack },
   { to: "/app/products", label: "Products", icon: Package },
   { to: "/app/images", label: "Images", icon: ImageIcon },
+  { to: "/app/facebook", label: "Use on Facebook", icon: Share2 },
   { to: "/app/settings", label: "Settings", icon: Settings },
   { to: "/app/billing", label: "Billing", icon: CreditCard },
 ];
@@ -21,7 +23,12 @@ const NAV = [
 export default function DashboardLayout() {
   const { session, profile, loading, signOut } = useAuth();
   const [open, setOpen] = useState(false);
+  const [news, setNews] = useState<{ id: string; title: string; body: string | null; kind: string }[]>([]);
+  const [hidden, setHidden] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem("sf_hidden_ann") || "[]"); } catch { return []; } });
   const loc = useLocation();
+  useEffect(() => {
+    if (session) supabase.from("announcements").select("id,title,body,kind").eq("active", true).order("created_at", { ascending: false }).limit(3).then(({ data }) => setNews(data ?? []));
+  }, [session]);
   if (loading) return <PageLoader />;
   if (!session) return <Navigate to="/app/login" replace state={{ from: loc.pathname }} />;
   const plan = planStatus(profile);
@@ -43,11 +50,9 @@ export default function DashboardLayout() {
           </NavLink>
         ))}
         {profile?.is_admin && (
-          <NavLink to="/app/admin" onClick={() => setOpen(false)}
-            className={({ isActive }) => "mt-3 flex items-center gap-3 rounded-full px-4 py-2.5 text-[15px] font-semibold transition " +
-              (isActive ? "bg-ink text-white" : "text-wine-700 hover:bg-tile")}>
-            <ShieldCheck className="h-[18px] w-[18px]" />Super admin
-          </NavLink>
+          <Link to="/admin" onClick={() => setOpen(false)} className="mt-3 flex items-center gap-3 rounded-full bg-ink px-4 py-2.5 text-[15px] font-semibold text-white transition hover:bg-black">
+            <ShieldCheck className="h-[18px] w-[18px]" />Admin panel
+          </Link>
         )}
       </nav>
       <div className="mx-3 mb-3 border-t border-line pt-3">
@@ -79,6 +84,11 @@ export default function DashboardLayout() {
             Your pages are offline because your plan has {profile?.suspended ? "been suspended" : "ended"}. <Link to="/app/billing" className="font-semibold underline">Pay with bKash</Link> to bring them back.
           </div>
         )}
+        {!editor && news.filter((n) => !hidden.includes(n.id)).map((n) => (
+          <div key={n.id} className={"mx-4 mt-4 flex items-start justify-between gap-3 rounded-2xl border px-4 py-3 text-sm lg:mx-8 " + (n.kind === "warning" ? "border-amber-200 bg-amber-50 text-amber-900" : n.kind === "success" ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-wine-100 bg-tile text-wine-800")}>
+            <div><b>{n.title}</b>{n.body && <p className="mt-0.5 whitespace-pre-line font-bn">{n.body}</p>}</div>
+            <button className="text-xs underline opacity-70" onClick={() => { const h = [...hidden, n.id]; setHidden(h); try { localStorage.setItem("sf_hidden_ann", JSON.stringify(h)); } catch { /* ignore */ } }}>Hide</button>
+          </div>))}
         <main className={editor ? "" : "mx-auto max-w-7xl px-4 py-6 lg:px-8"}><Outlet /></main>
       </div>
     </div>

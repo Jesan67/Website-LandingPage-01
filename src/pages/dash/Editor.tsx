@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import {
   ArrowDown, ArrowLeft, ArrowUp, ChevronLeft, Copy, ExternalLink, Eye, EyeOff, GripVertical, ImagePlus, Monitor, Plus, Smartphone, Trash2, X,
 } from "lucide-react";
-import { friendlyError, supabase } from "../../lib/supabase";
+import { friendlyError, me, supabase } from "../../lib/supabase";
 import { useAuth } from "../../lib/auth";
 import type { Page, Product, PublicPage, Section } from "../../lib/types";
 import { SECTIONS, SECTION_MAP, ensureOrderForm, newSection, type FieldDef } from "../../builder/sections";
@@ -81,8 +81,8 @@ export default function Editor() {
   useEffect(() => {
     (async () => {
       const [p, pr] = await Promise.all([
-        supabase.from("pages").select("*").eq("id", id!).maybeSingle(),
-        supabase.from("products").select("*").order("created_at", { ascending: false }),
+        supabase.from("pages").select("*").eq("id", id!).eq("seller_id", me.id).maybeSingle(),
+        supabase.from("products").select("*").eq("seller_id", me.id).order("created_at", { ascending: false }),
       ]);
       setPage(p.data as Page); latest.current = p.data as Page; setProducts((pr.data as Product[]) ?? []);
     })();

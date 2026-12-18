@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { supabase } from "./supabase";
+import { me, supabase } from "./supabase";
 import type { Profile, SellerSettings } from "./types";
 
 interface AuthState {
@@ -16,6 +16,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async (s: Session | null) => {
+    me.id = s?.user.id ?? "";
     if (!s) { setProfile(null); setSettings(null); return; }
     const [p, st] = await Promise.all([
       supabase.from("profiles").select("*").eq("id", s.user.id).maybeSingle(),

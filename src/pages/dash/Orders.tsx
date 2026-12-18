@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Download, MessageCircle, Phone, Search, ShieldAlert, ShoppingBag, Truck } from "lucide-react";
-import { friendlyError, supabase } from "../../lib/supabase";
+import { friendlyError, me, supabase } from "../../lib/supabase";
 import { useAuth } from "../../lib/auth";
 import type { Order } from "../../lib/types";
 import { Alert, Empty, Field, Modal, PageHeader, Spinner, StatusChip } from "../../components/ui";
@@ -129,7 +129,7 @@ export default function Orders() {
   const [sel, setSel] = useState<Set<string>>(new Set());
 
   const load = useCallback(async () => {
-    let query = supabase.from("orders").select("*", { count: "exact" }).order("created_at", { ascending: false }).range(pageNo * PER, pageNo * PER + PER - 1);
+    let query = supabase.from("orders").select("*", { count: "exact" }).eq("seller_id", me.id).order("created_at", { ascending: false }).range(pageNo * PER, pageNo * PER + PER - 1);
     if (status !== "all") query = query.eq("status", status);
     if (from) query = query.gte("created_at", from + "T00:00:00+06:00");
     if (to) query = query.lte("created_at", to + "T23:59:59+06:00");
@@ -137,7 +137,7 @@ export default function Orders() {
     if (term) query = /^\d+$/.test(term) && term.length <= 7 ? query.eq("order_no", Number(term)) : query.or(`customer_name.ilike.%${term}%,phone.ilike.%${term}%,product_name.ilike.%${term}%`);
     const { data, count: c } = await query;
     setRows((data as Order[]) ?? []); setCount(c ?? 0);
-    const all = await supabase.from("orders").select("status");
+    const all = await supabase.from("orders").select("status").eq("seller_id", me.id);
     const m: Record<string, number> = { all: all.data?.length ?? 0 };
     (all.data ?? []).forEach((r: { status: string }) => { m[r.status] = (m[r.status] ?? 0) + 1; });
     setCounts(m);

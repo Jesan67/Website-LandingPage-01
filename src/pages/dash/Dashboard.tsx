@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { CheckCircle2, Circle } from "lucide-react";
-import { supabase } from "../../lib/supabase";
+import { me, supabase } from "../../lib/supabase";
 import { planStatus, useAuth } from "../../lib/auth";
 import type { Order } from "../../lib/types";
 import { PageHeader, PageLoader, StatCard, StatusChip } from "../../components/ui";
@@ -47,10 +47,10 @@ export default function Dashboard() {
       const [m, d, l, pr, pg, inc] = await Promise.all([
         supabase.rpc("seller_report", { p_from: monthStart, p_to: t }),
         supabase.rpc("seller_report", { p_from: t, p_to: t }),
-        supabase.from("orders").select("*").order("created_at", { ascending: false }).limit(6),
-        supabase.from("products").select("id", { count: "exact", head: true }),
-        supabase.from("pages").select("published"),
-        supabase.from("incomplete_orders").select("id", { count: "exact", head: true }).eq("status", "open"),
+        supabase.from("orders").select("*").eq("seller_id", me.id).order("created_at", { ascending: false }).limit(6),
+        supabase.from("products").select("id", { count: "exact", head: true }).eq("seller_id", me.id),
+        supabase.from("pages").select("published").eq("seller_id", me.id),
+        supabase.from("incomplete_orders").select("id", { count: "exact", head: true }).eq("seller_id", me.id).eq("status", "open"),
       ]);
       setRep(m.data as Report); setToday(d.data as Report); setLatest((l.data as Order[]) ?? []);
       setSetup({ product: (pr.count ?? 0) > 0, page: (pg.data ?? []).length > 0, live: (pg.data ?? []).some((x: { published: boolean }) => x.published), incomplete: inc.count ?? 0 });
@@ -66,15 +66,16 @@ export default function Dashboard() {
     { done: setup.page, label: "Create a page from a template", to: "/app/pages" },
     { done: setup.live, label: "Publish it and share the link", to: "/app/pages" },
     { done: !!settings?.pixel_id, label: "Connect your Facebook Pixel", to: "/app/settings" },
+    { done: false, label: "Put the link on your Facebook page", to: "/app/facebook" },
   ];
   return (
     <>
       <PageHeader title={`Hi ${profile?.full_name?.split(" ")[0] || "there"} 👋`} text={plan.onTrial ? `You're on the free trial — ${plan.daysLeft} day${plan.daysLeft === 1 ? "" : "s"} left.` : "Here's how your pages are doing."}
         actions={<Link to="/app/orders" className="btn-primary">View orders</Link>} />
-      {steps.some((x) => !x.done) && (
+      {steps.slice(0, 4).some((x) => !x.done) && (
         <div className="card mb-5 p-5">
-          <p className="font-semibold">Get your first order in 4 steps</p>
-          <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          <p className="font-semibold">Get your first order in 5 steps</p>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
             {steps.map((x) => (
               <Link key={x.label} to={x.to} className={"flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-sm transition " + (x.done ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-line hover:border-wine-600")}>
                 {x.done ? <CheckCircle2 className="h-5 w-5 flex-none" /> : <Circle className="h-5 w-5 flex-none text-ink/30" />}{x.label}</Link>))}
