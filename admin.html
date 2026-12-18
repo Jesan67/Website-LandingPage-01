@@ -57,7 +57,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--wine-600
     <p>Use your StoreForge super-admin account.</p>
     <input type="email" id="email" placeholder="Email" required autocomplete="username">
     <input type="password" id="password" placeholder="Password" required autocomplete="current-password">
-    <button class="btn" type="submit">Sign in</button>
+    <div id="ts" style="margin:.2rem 0 .9rem;min-height:65px"></div>
+    <button class="btn" type="submit" id="signinBtn">Sign in</button>
     <div class="err" id="loginErr"></div>
   </form>
 </div>
@@ -73,6 +74,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--wine-600
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <script src="config.js"></script>
 <script>
 (function(){
@@ -85,7 +87,19 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--wine-600
   var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
   STATUSES.forEach(function(s){ $('filter').insertAdjacentHTML('beforeend','<option value="'+s+'">'+s+'</option>'); });
 
-  function showLogin(){ $('loginView').hidden = false; $('appView').hidden = true; $('logout').hidden = true; $('who').textContent = ''; }
+  var tsToken = null, tsId = null;
+  function renderTurnstile(){
+    if (!C.TURNSTILE_SITE_KEY) return;
+    if (!window.turnstile){ return setTimeout(renderTurnstile, 200); }
+    if (tsId !== null){ window.turnstile.reset(tsId); tsToken = null; return; }
+    tsId = window.turnstile.render('#ts', {
+      sitekey: C.TURNSTILE_SITE_KEY,
+      callback: function(t){ tsToken = t; },
+      'expired-callback': function(){ tsToken = null; },
+      'error-callback': function(){ tsToken = null; $('loginErr').textContent = 'Security check could not load. Refresh the page and try again.'; }
+    });
+  }
+  function showLogin(){ renderTurnstile(); $('loginView').hidden = false; $('appView').hidden = true; $('logout').hidden = true; $('who').textContent = ''; }
   async function showApp(user){
     $('loginView').hidden = true; $('appView').hidden = false; $('logout').hidden = false; $('who').textContent = user.email;
     await load();
@@ -158,8 +172,15 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--wine-600
 
   $('loginForm').addEventListener('submit', async function(e){
     e.preventDefault(); $('loginErr').textContent = '';
-    var r = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('password').value });
-    if (r.error) $('loginErr').textContent = r.error.message; else showApp(r.data.user);
+    if (C.TURNSTILE_SITE_KEY && !tsToken){ $('loginErr').textContent = 'Please wait for the security check to finish (or tick the box), then sign in.'; return; }
+    $('signinBtn').disabled = true; $('signinBtn').textContent = 'Signing in…';
+    var r = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('password').value, options: { captchaToken: tsToken || undefined } });
+    $('signinBtn').disabled = false; $('signinBtn').textContent = 'Sign in';
+    if (r.error){
+      var m = r.error.message || '';
+      $('loginErr').textContent = /captcha/i.test(m) ? 'Security check failed or expired. Please try again.' : (/invalid login/i.test(m) ? 'Wrong email or password.' : m);
+      renderTurnstile(); // tokens are single-use
+    } else showApp(r.data.user);
   });
   $('logout').addEventListener('click', async function(){ await sb.auth.signOut(); showLogin(); });
 
