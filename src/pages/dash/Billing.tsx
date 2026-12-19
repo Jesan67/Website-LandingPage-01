@@ -39,7 +39,7 @@ export default function Billing() {
 
   return (
     <>
-      <PageHeader title="Billing" text="One simple plan. Unlimited pages and orders." />
+      <PageHeader title="Billing" text="One simple plan. Up to 5 product pages and unlimited orders." />
       <div className="grid gap-5 lg:grid-cols-[1.2fr_1fr]">
         <div className="card p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">

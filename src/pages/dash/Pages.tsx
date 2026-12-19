@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Check, Copy, ExternalLink, FileStack, Pencil, Plus, Trash2 } from "lucide-react";
+import { Check, Copy, ExternalLink, FileStack, Lock, Pencil, Plus, Trash2 } from "lucide-react";
 import { friendlyError, me, supabase } from "../../lib/supabase";
 import { useAuth } from "../../lib/auth";
 import type { Page, Product } from "../../lib/types";
@@ -23,7 +23,10 @@ function TemplateThumb({ t }: { t: Template }) {
 }
 
 export default function Pages() {
-  const { session } = useAuth();
+  const { session, profile } = useAuth();
+  const paid = !!profile?.paid_until && new Date(profile.paid_until).getTime() > Date.now();
+  const limit = profile?.is_admin ? 1000 : paid ? 5 : 1;
+  const [limitOpen, setLimitOpen] = useState(false);
   const nav = useNavigate();
   const [pages, setPages] = useState<(Page & { orders?: number })[] | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
@@ -57,15 +60,21 @@ export default function Pages() {
       product_id: f.product_id || null,
     }).select("id").single();
     setBusy(false);
-    if (error) return setErr(friendlyError(error));
+    if (error) { if (/page_limit/.test(error.message)) { setCreating(false); setLimitOpen(true); load(); return; } return setErr(friendlyError(error)); }
     nav(`/app/pages/${data.id}`);
   };
+  const atLimit = (pages?.length ?? 0) >= limit;
+  const startNew = () => {
+    if (atLimit) return setLimitOpen(true);
+    setCreating(true); setTpl(null); setF({ title: "", slug: "", product_id: products[0]?.id ?? "" });
+  };
   const duplicate = async (p: Page) => {
+    if (atLimit) return setLimitOpen(true);
     const { error } = await supabase.from("pages").insert({
       seller_id: p.seller_id, title: p.title + " (copy)", slug: (p.slug + "-" + Math.random().toString(36).slice(2, 6)).slice(0, 60),
       template: p.template, theme: p.theme, sections: p.sections, product_id: p.product_id, published: false,
     });
-    if (error) alert(friendlyError(error)); else load();
+    if (error) { if (/page_limit/.test(error.message)) setLimitOpen(true); else alert(friendlyError(error)); } else load();
   };
   const remove = async (p: Page) => {
     if (!confirm(`Delete "${p.title}"? Its link will stop working. Orders stay saved.`)) return;
@@ -76,10 +85,17 @@ export default function Pages() {
   return (
     <>
       <PageHeader title="Landing pages" text="One page per product. Share the link in your Facebook ads and posts."
-        actions={<button className="btn-primary" onClick={() => { setCreating(true); setTpl(null); setF({ title: "", slug: "", product_id: products[0]?.id ?? "" }); }}><Plus className="h-4 w-4" />New page</button>} />
+        actions={<button className="btn-primary" onClick={startNew}>{atLimit ? <Lock className="h-4 w-4" /> : <Plus className="h-4 w-4" />}New page</button>} />
+      {limit < 1000 && (
+        <div className={"mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-sm " + (atLimit && !paid ? "border-wine-700/20 bg-tile" : "border-line bg-white")}>
+          <span><b>{pages.length} of {limit}</b> landing {limit === 1 ? "page" : "pages"} used{paid ? " on your plan." : " on the free trial."}
+            {!paid && <span className="text-mut"> Pay for the plan to make up to 5 product pages.</span>}</span>
+          {!paid && <Link to="/app/billing" className="btn-primary btn-sm">Upgrade · ৳500/month</Link>}
+        </div>
+      )}
       {!pages.length ? (
         <Empty icon={<FileStack />} title="No pages yet" text="Pick a template, add your product photos and text, then publish. It takes about 10 minutes."
-          action={<button className="btn-primary" onClick={() => setCreating(true)}><Plus className="h-4 w-4" />Create your first page</button>} />
+          action={<button className="btn-primary" onClick={startNew}><Plus className="h-4 w-4" />Create your first page</button>} />
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {pages.map((p) => {
@@ -147,6 +163,21 @@ export default function Pages() {
             </div>
           </div>
         )}
+      </Modal>
+      <Modal open={limitOpen} onClose={() => setLimitOpen(false)} title={paid ? "Page limit reached" : "Pay to add more products"}>
+        <div className="space-y-4">
+          <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-tile text-wine-700"><Lock className="h-6 w-6" /></div>
+          {paid ? (
+            <p className="text-center text-mut">Your plan includes up to <b className="text-ink">5 landing pages</b>. Delete a page you don't use, then you can add a new one.</p>
+          ) : (<>
+            <p className="text-center text-mut">The free trial includes <b className="text-ink">1 landing page</b>. Pay for the plan to add more products and make up to <b className="text-ink">5 landing pages</b>.</p>
+            <p className="text-center font-bn text-sm text-mut">ফ্রি ট্রায়ালে ১টি ল্যান্ডিং পেজ বানানো যায়। আরও প্রোডাক্ট যোগ করতে প্ল্যানটি কিনুন — তারপর ৫টি পর্যন্ত পেজ বানাতে পারবেন।</p>
+          </>)}
+          <div className="flex flex-wrap justify-center gap-2">
+            {!paid && <Link to="/app/billing" className="btn-primary">Pay ৳500/month by bKash</Link>}
+            <button className="btn-ghost" onClick={() => setLimitOpen(false)}>Not now</button>
+          </div>
+        </div>
       </Modal>
     </>
   );

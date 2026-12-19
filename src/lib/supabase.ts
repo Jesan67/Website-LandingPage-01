@@ -24,6 +24,8 @@ export function friendlyError(e: unknown): string {
     not_your_customer: "You can only check numbers that ordered from you.",
     admins_only: "Only the platform admin can do this.",
     not_pending: "This payment was already reviewed.",
+    page_limit_trial: "The free trial includes 1 landing page. Pay for the plan to add up to 5 product pages.",
+    page_limit_paid: "Your plan includes up to 5 landing pages. Delete a page you don't use to add a new one.",
     "Invalid login credentials": "Wrong email or password.",
     "Email not confirmed": "Please confirm your email first. Check your inbox (and spam).",
     "User already registered": "An account with this email already exists. Please log in.",
