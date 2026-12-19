@@ -26,6 +26,7 @@ export function friendlyError(e: unknown): string {
     not_pending: "This payment was already reviewed.",
     page_limit_trial: "The free trial includes 1 landing page. Pay for the plan to add up to 5 product pages.",
     delete_needs_plan: "Deleting pages is available after you pay for the plan. On the free trial you can edit your page.",
+    too_many_tickets: "You sent 5 messages today. Please wait for our reply, or contact us on WhatsApp.",
     page_limit_paid: "Your plan includes up to 5 landing pages. Delete a page you don't use to add a new one.",
     "Invalid login credentials": "Wrong email or password.",
     "Email not confirmed": "Please confirm your email first. Check your inbox (and spam).",

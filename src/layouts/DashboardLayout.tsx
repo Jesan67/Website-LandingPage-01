@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { Link, NavLink, Navigate, Outlet, useLocation } from "react-router-dom";
 import {
-  BarChart3, CreditCard, FileStack, Share2, Image as ImageIcon, LayoutDashboard, LogOut, Menu, Package, Settings, ShieldCheck, ShoppingBag, TimerReset, X,
+  BarChart3, CreditCard, FileStack, Share2, Image as ImageIcon, LayoutDashboard, LifeBuoy, LogOut, Menu, Package, Settings, ShieldCheck, ShoppingBag, TimerReset, X,
 } from "lucide-react";
 import { planStatus, useAuth } from "../lib/auth";
 import { Logo, PageLoader } from "../components/ui";
@@ -18,14 +18,19 @@ const NAV = [
   { to: "/app/facebook", label: "Use on Facebook", icon: Share2 },
   { to: "/app/settings", label: "Settings", icon: Settings },
   { to: "/app/billing", label: "Billing", icon: CreditCard },
+  { to: "/app/help", label: "Help Center", icon: LifeBuoy },
 ];
 
 export default function DashboardLayout() {
   const { session, profile, loading, signOut } = useAuth();
   const [open, setOpen] = useState(false);
+  const [answered, setAnswered] = useState(0);
   const [news, setNews] = useState<{ id: string; title: string; body: string | null; kind: string }[]>([]);
   const [hidden, setHidden] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem("sf_hidden_ann") || "[]"); } catch { return []; } });
   const loc = useLocation();
+  useEffect(() => {
+    if (session) supabase.from("support_tickets").select("id", { count: "exact", head: true }).eq("seller_id", session.user.id).eq("status", "answered").then(({ count }) => setAnswered(count ?? 0));
+  }, [session, loc.pathname]);
   useEffect(() => {
     if (session) supabase.from("announcements").select("id,title,body,kind").eq("active", true).order("created_at", { ascending: false }).limit(3).then(({ data }) => setNews(data ?? []));
   }, [session]);
@@ -47,6 +52,7 @@ export default function DashboardLayout() {
             className={({ isActive }) => "flex items-center gap-3 rounded-full px-4 py-2.5 text-[15px] font-medium transition " +
               (isActive ? "bg-wine-700 text-white shadow-wine" : "text-ink hover:bg-tile")}>
             <Icon className="h-[18px] w-[18px]" />{label}
+            {to === "/app/help" && answered > 0 && <span className="ml-auto rounded-full bg-emerald-500 px-2 py-0.5 text-[11px] font-bold text-white" title="New replies">{answered}</span>}
           </NavLink>
         ))}
         {profile?.is_admin && (

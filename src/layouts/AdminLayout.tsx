@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, Navigate, Outlet, useLocation } from "react-router-dom";
-import { ArrowLeftRight, CreditCard, FileStack, LayoutDashboard, LogOut, Megaphone, Menu, Settings, ShoppingBag, Users, X } from "lucide-react";
+import { ArrowLeftRight, CreditCard, FileStack, LayoutDashboard, LifeBuoy, LogOut, Megaphone, Menu, Settings, ShoppingBag, Users, X } from "lucide-react";
 import { useAuth } from "../lib/auth";
 import { supabase } from "../lib/supabase";
 import { Logo, PageLoader } from "../components/ui";
@@ -11,6 +11,7 @@ const NAV = [
   { to: "/admin/payments", label: "Payments", icon: CreditCard },
   { to: "/admin/pages", label: "Landing pages", icon: FileStack },
   { to: "/admin/orders", label: "All orders", icon: ShoppingBag },
+  { to: "/admin/support", label: "Help messages", icon: LifeBuoy },
   { to: "/admin/announcements", label: "Announcements", icon: Megaphone },
   { to: "/admin/settings", label: "Platform settings", icon: Settings },
 ];
@@ -19,9 +20,11 @@ export default function AdminLayout() {
   const { session, profile, loading, signOut } = useAuth();
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(0);
+  const [tickets, setTickets] = useState(0);
   const loc = useLocation();
   useEffect(() => {
     if (profile?.is_admin) supabase.from("bill_payments").select("id", { count: "exact", head: true }).eq("status", "pending").then(({ count }) => setPending(count ?? 0));
+    if (profile?.is_admin) supabase.from("support_tickets").select("id", { count: "exact", head: true }).eq("status", "open").then(({ count }) => setTickets(count ?? 0));
   }, [profile, loc.pathname]);
   if (loading || (session && !profile)) return <PageLoader />;
   if (!session) return <Navigate to="/app/login" replace state={{ from: loc.pathname }} />;
@@ -41,6 +44,7 @@ export default function AdminLayout() {
             className={({ isActive }) => item + (isActive ? "bg-wine-700 text-white shadow-wine" : "text-ink hover:bg-tile")}>
             <Icon className="h-[18px] w-[18px]" />{label}
             {to === "/admin/payments" && pending > 0 && <span className="ml-auto rounded-full bg-amber-400 px-2 py-0.5 text-[11px] font-bold text-ink">{pending}</span>}
+            {to === "/admin/support" && tickets > 0 && <span className="ml-auto rounded-full bg-amber-400 px-2 py-0.5 text-[11px] font-bold text-ink">{tickets}</span>}
           </NavLink>
         ))}
       </nav>

@@ -20,6 +20,7 @@ const Products = lazy(() => import("./pages/dash/Products"));
 const Images = lazy(() => import("./pages/dash/Images"));
 const Settings = lazy(() => import("./pages/dash/Settings"));
 const Billing = lazy(() => import("./pages/dash/Billing"));
+const Help = lazy(() => import("./pages/dash/Help"));
 const FacebookGuide = lazy(() => import("./pages/dash/FacebookGuide"));
 const AdminLayout = lazy(() => import("./layouts/AdminLayout"));
 const AdminOverview = lazy(() => import("./pages/admin/Overview"));
@@ -30,6 +31,7 @@ const AdminPages = lazy(() => import("./pages/admin/AdminPages"));
 const AdminOrders = lazy(() => import("./pages/admin/AdminOrders"));
 const AdminAnnouncements = lazy(() => import("./pages/admin/Announcements"));
 const AdminSettings = lazy(() => import("./pages/admin/PlatformSettings"));
+const AdminSupport = lazy(() => import("./pages/admin/Support"));
 
 export default function App() {
   return (
@@ -66,6 +68,7 @@ function AppRoutes() {
           <Route path="images" element={<Images />} />
           <Route path="settings" element={<Settings />} />
           <Route path="billing" element={<Billing />} />
+          <Route path="help" element={<Help />} />
           <Route path="facebook" element={<FacebookGuide />} />
           <Route path="admin" element={<Navigate to="/admin" replace />} />
         </Route>
@@ -88,6 +91,7 @@ function AdminRoutes() {
           <Route path="orders" element={<AdminOrders />} />
           <Route path="announcements" element={<AdminAnnouncements />} />
           <Route path="settings" element={<AdminSettings />} />
+          <Route path="support" element={<AdminSupport />} />
         </Route>
         <Route path="*" element={<Navigate to="/admin" replace />} />
       </Routes>
