@@ -33,7 +33,7 @@ export default function Overview() {
         <StatCard label="Sellers" value={stats.sellers} sub={`${counts.paid} paid · ${counts.trial} on trial`} />
         <StatCard label="Not paid" value={counts.expired} sub={<Link to="/admin/sellers?filter=expired" className="underline">see who</Link>} accent="#ef4444" />
         <StatCard label="Payments to check" value={stats.pending_payments} sub={<Link to="/admin/payments" className="underline">review now</Link>} accent="#f59e0b" />
-        <StatCard label="Live pages" value={stats.pages} />
+        <StatCard label="Published pages" value={stats.pages} />
         <StatCard label="Orders (all sellers)" value={stats.orders} />
         <StatCard label="Suspended" value={counts.suspended} />
         <StatCard label="Conversion to paid" value={stats.sellers ? Math.round((counts.paid / stats.sellers) * 100) + "%" : "—"} sub="paid ÷ all sellers" />

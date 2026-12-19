@@ -57,7 +57,7 @@ export default function SellerDetail() {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Plan ends" value={dateOnly(st.end)} sub={st.state === "trial" ? "free trial" : st.state === "paid" ? "paid plan" : "pages offline"} />
         <StatCard label="Paid you" value={taka(paidTotal)} sub={`${pays.filter((p) => p.status === "approved").length} payment(s)`} accent="#6b0f1e" />
-        <StatCard label="Pages" value={pages.length} sub={`${pages.filter((p) => p.published).length} live`} />
+        <StatCard label="Pages" value={pages.length} sub={`${pages.filter((p) => p.published).length} published`} />
         <StatCard label="Their orders" value={s.orders} sub={`last 20: ${taka(sales)}`} />
       </div>
 
@@ -88,7 +88,7 @@ export default function SellerDetail() {
           <div className="grid gap-2 sm:grid-cols-2">{pages.map((p) => (
             <div key={p.id} className="flex items-center justify-between rounded-2xl border border-line p-3 text-sm">
               <div className="min-w-0"><p className="truncate font-medium">{p.title}</p><p className="text-xs text-mut">/p/{p.slug} · {p.views} views</p></div>
-              <div className="flex items-center gap-2"><span className={"chip " + (p.published ? "bg-emerald-100 text-emerald-800" : "bg-gray-100 text-gray-600")}>{p.published ? "Live" : "Draft"}</span>
+              <div className="flex items-center gap-2"><span className={"chip " + (p.published ? "bg-emerald-100 text-emerald-800" : "bg-gray-100 text-gray-600")}>{p.published ? "Published" : "Unpublished"}</span>
                 {p.published && <a href={`/p/${p.slug}`} target="_blank" rel="noopener" className="rounded-full p-1.5 hover:bg-tile" aria-label="Open"><ExternalLink className="h-4 w-4" /></a>}</div>
             </div>))}</div>)}
       </div>

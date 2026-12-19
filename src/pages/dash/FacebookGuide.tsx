@@ -49,9 +49,9 @@ export default function FacebookGuide() {
         {!pages.length ? <Alert kind="info">You don't have a page yet. <Link to="/app/pages" className="font-semibold underline">Create one</Link> first.</Alert> : (
           <>
             <select className="input mb-3 max-w-md" value={slug} onChange={(e) => setSlug(e.target.value)}>
-              {pages.map((p) => <option key={p.id} value={p.slug}>{p.title}{p.published ? "" : " (draft — publish it first)"}</option>)}
+              {pages.map((p) => <option key={p.id} value={p.slug}>{p.title}{p.published ? "" : " (unpublished — publish it first)"}</option>)}
             </select>
-            {page && !page.published && <div className="mb-3"><Alert kind="warn">This page is a draft. Customers will see “not available” until you publish it in the editor.</Alert></div>}
+            {page && !page.published && <div className="mb-3"><Alert kind="warn">This page is not published yet. Customers will see “not available” until you press Publish.</Alert></div>}
             <div className="space-y-2">
               {PLACES.map((pl) => (
                 <div key={pl.ref} className="flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-cream p-2.5 pl-4">

@@ -20,7 +20,7 @@ export default function AdminPages() {
   const name = (id: string) => { const s = sellers.find((x) => x.id === id); return s?.business_name || s?.full_name || "Seller"; };
   const shown = rows.filter((p) => (!live || p.published) && (!q || (p.title + p.slug + name(p.seller_id)).toLowerCase().includes(q.toLowerCase())));
   const toggle = async (p: Page) => {
-    if (p.published && !confirm(`Take "${p.title}" offline? Use this for fake, illegal or reported products. The seller can't see why unless you tell them.`)) return;
+    if (p.published && !confirm(`Unpublish "${p.title}"? Use this for fake, illegal or reported products. The seller can't see why unless you tell them.`)) return;
     const { error } = await supabase.rpc("admin_set_page_published", { p_id: p.id, p_published: !p.published });
     if (error) alert(friendlyError(error)); else load();
   };
@@ -29,7 +29,7 @@ export default function AdminPages() {
       <PageHeader title="Landing pages" text="Every seller's pages. Check what is being sold and take bad pages offline." />
       <div className="card mb-4 flex flex-wrap items-center gap-3 p-3">
         <div className="relative min-w-[240px] flex-1"><Search className="absolute left-3 top-3 h-4 w-4 text-mut" /><input className="input pl-9" placeholder="Search page, link or seller" value={q} onChange={(e) => setQ(e.target.value)} /></div>
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-wine-700" checked={live} onChange={(e) => setLive(e.target.checked)} />Live only</label>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-wine-700" checked={live} onChange={(e) => setLive(e.target.checked)} />Published only</label>
       </div>
       <div className="card overflow-x-auto">
         <table className="w-full min-w-[760px] text-sm">
@@ -39,8 +39,8 @@ export default function AdminPages() {
               <td className="p-3"><p className="font-medium">{p.title}</p><a href={`/p/${p.slug}`} target="_blank" rel="noopener" className="inline-flex items-center gap-1 text-xs text-wine-700 hover:underline">/p/{p.slug}<ExternalLink className="h-3 w-3" /></a></td>
               <td className="p-3"><Link to={`/admin/sellers/${p.seller_id}`} className="hover:text-wine-700">{name(p.seller_id)}</Link></td>
               <td className="p-3 text-right">{p.views}</td><td className="p-3">{dateOnly(p.updated_at)}</td>
-              <td className="p-3"><span className={"chip " + (p.published ? "bg-emerald-100 text-emerald-800" : "bg-gray-100 text-gray-600")}>{p.published ? "Live" : "Offline"}</span></td>
-              <td className="p-3 text-right"><button className={p.published ? "btn-danger btn-sm" : "btn-ghost btn-sm"} onClick={() => toggle(p)}>{p.published ? "Take offline" : "Put live"}</button></td>
+              <td className="p-3"><span className={"chip " + (p.published ? "bg-emerald-100 text-emerald-800" : "bg-gray-100 text-gray-600")}>{p.published ? "Published" : "Unpublished"}</span></td>
+              <td className="p-3 text-right"><button className={p.published ? "btn-danger btn-sm" : "btn-ghost btn-sm"} onClick={() => toggle(p)}>{p.published ? "Unpublish" : "Publish"}</button></td>
             </tr>))}
             {!shown.length && <tr><td colSpan={6} className="p-10 text-center text-mut">No pages found.</td></tr>}
           </tbody>

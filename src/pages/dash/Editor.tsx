@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
-  ArrowDown, ArrowLeft, ArrowUp, ChevronLeft, Copy, ExternalLink, Eye, EyeOff, GripVertical, ImagePlus, Monitor, Plus, Smartphone, Trash2, X,
+  ArrowDown, ArrowLeft, ArrowUp, ChevronLeft, Copy, ExternalLink, Eye, EyeOff, Globe, GripVertical, ImagePlus, Monitor, Plus, Smartphone, Trash2, X,
 } from "lucide-react";
 import { friendlyError, me, supabase } from "../../lib/supabase";
 import { useAuth } from "../../lib/auth";
@@ -97,6 +97,13 @@ export default function Editor() {
     if (error) { setStatus("error"); setErr(friendlyError(error)); } else { setStatus("saved"); setErr(""); }
   }, []);
 
+  const setPublished = async (v: boolean) => {
+    const cur = latest.current; if (!cur) return;
+    if (!v && !confirm("Unpublish this page? Customers will see \"not available\" until you publish it again.")) return;
+    const next = { ...cur, published: v }; latest.current = next; setPage(next);
+    window.clearTimeout(timer.current);
+    await save();
+  };
   const change = (fn: (p: Page) => Page) => {
     setPage((prev) => {
       if (!prev) return prev;
@@ -156,11 +163,17 @@ export default function Editor() {
               {d === "mobile" ? <Smartphone className="h-4 w-4" /> : <Monitor className="h-4 w-4" />}</button>))}
         </div>
         <button onClick={() => setMobilePreview(!mobilePreview)} className="btn-ghost btn-sm md:hidden">{mobilePreview ? "Edit" : "Preview"}</button>
-        <Toggle checked={page.published} onChange={(v) => change((p) => ({ ...p, published: v }))} label={page.published ? "Live" : "Draft"} />
-        {page.published && <a href={liveUrl} target="_blank" rel="noopener" className="btn-ghost btn-sm"><ExternalLink className="h-3.5 w-3.5" />View</a>}
+        {page.published ? (<>
+          <span className="chip bg-emerald-100 text-emerald-800"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />Published</span>
+          <a href={liveUrl} target="_blank" rel="noopener" className="btn-ghost btn-sm"><ExternalLink className="h-3.5 w-3.5" />View</a>
+          <button className="btn-ghost btn-sm" onClick={() => setPublished(false)} disabled={status === "saving"}><EyeOff className="h-3.5 w-3.5" />Unpublish</button>
+        </>) : (<>
+          <span className="chip bg-gray-100 text-gray-600">Unpublished</span>
+          <button className="btn-primary btn-sm" onClick={() => setPublished(true)} disabled={status === "saving"}><Globe className="h-3.5 w-3.5" />Publish</button>
+        </>)}
       </div>
       {err && <div className="px-3 pt-2"><Alert>{err}</Alert></div>}
-      {page.published && !product && <div className="px-3 pt-2"><Alert kind="warn">This page is live but has no product, so customers can't order. Pick one under <b>Page settings</b>.</Alert></div>}
+      {page.published && !product && <div className="px-3 pt-2"><Alert kind="warn">This page is published but has no product, so customers can't order. Pick one under <b>Page settings</b>.</Alert></div>}
 
       <div className="flex min-h-0 flex-1">
         {/* left panel */}

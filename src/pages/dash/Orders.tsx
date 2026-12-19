@@ -173,7 +173,7 @@ export default function Orders() {
           <button className="ml-auto text-xs underline" onClick={() => setSel(new Set())}>Clear</button>
         </div>
       )}
-      {!rows ? <Spinner /> : !rows.length ? <Empty icon={<ShoppingBag />} title="No orders found" text="Orders from your live pages show up here straight away." /> : (
+      {!rows ? <Spinner /> : !rows.length ? <Empty icon={<ShoppingBag />} title="No orders found" text="Orders from your published pages show up here straight away." /> : (
         <div className="card overflow-x-auto">
           <table className="w-full min-w-[760px] text-sm">
             <thead className="border-b border-line bg-cream/60 text-left text-xs uppercase tracking-wide text-ink/55">

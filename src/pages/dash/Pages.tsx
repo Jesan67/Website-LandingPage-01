@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Check, Copy, ExternalLink, FileStack, Lock, Pencil, Plus, Trash2 } from "lucide-react";
+import { Check, Copy, ExternalLink, EyeOff, FileStack, Globe, Lock, Pencil, Plus, Trash2 } from "lucide-react";
 import { friendlyError, me, supabase } from "../../lib/supabase";
 import { useAuth } from "../../lib/auth";
 import type { Page, Product } from "../../lib/types";
@@ -27,6 +27,8 @@ export default function Pages() {
   const paid = !!profile?.paid_until && new Date(profile.paid_until).getTime() > Date.now();
   const limit = profile?.is_admin ? 1000 : paid ? 5 : 1;
   const [limitOpen, setLimitOpen] = useState(false);
+  const [delLocked, setDelLocked] = useState(false);
+  const canDelete = !!profile?.is_admin || paid;
   const nav = useNavigate();
   const [pages, setPages] = useState<(Page & { orders?: number })[] | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
@@ -77,8 +79,16 @@ export default function Pages() {
     if (error) { if (/page_limit/.test(error.message)) setLimitOpen(true); else alert(friendlyError(error)); } else load();
   };
   const remove = async (p: Page) => {
+    if (!canDelete) return setDelLocked(true);
     if (!confirm(`Delete "${p.title}"? Its link will stop working. Orders stay saved.`)) return;
-    await supabase.from("pages").delete().eq("id", p.id); load();
+    const { error } = await supabase.from("pages").delete().eq("id", p.id);
+    if (error) { if (/delete_needs_plan/.test(error.message)) setDelLocked(true); else alert(friendlyError(error)); }
+    load();
+  };
+  const togglePublish = async (p: Page) => {
+    if (p.published && !confirm(`Unpublish "${p.title}"? Customers will see "not available" until you publish it again.`)) return;
+    const { error } = await supabase.from("pages").update({ published: !p.published }).eq("id", p.id);
+    if (error) alert(friendlyError(error)); else load();
   };
 
   if (!pages) return <PageLoader />;
@@ -105,7 +115,7 @@ export default function Pages() {
               <div key={p.id} className="card flex flex-col p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0"><p className="truncate font-semibold">{p.title}</p><p className="truncate text-xs text-ink/50">/p/{p.slug}</p></div>
-                  <span className={"chip " + (p.published ? "bg-emerald-100 text-emerald-800" : "bg-gray-100 text-gray-600")}>{p.published ? "Live" : "Draft"}</span>
+                  <span className={"chip " + (p.published ? "bg-emerald-100 text-emerald-800" : "bg-gray-100 text-gray-600")}>{p.published ? "Published" : "Unpublished"}</span>
                 </div>
                 <div className="my-4 grid grid-cols-3 rounded-xl bg-cream py-2.5 text-center">
                   <div><b className="block text-lg font-bold tracking-tight">{p.views}</b><span className="text-[11px] text-ink/55">Views</span></div>
@@ -118,8 +128,13 @@ export default function Pages() {
                   {p.published && <a href={url} target="_blank" rel="noopener" className="btn-ghost btn-sm"><ExternalLink className="h-3.5 w-3.5" />Open</a>}
                   <button className="btn-ghost btn-sm" onClick={() => { navigator.clipboard.writeText(url); setCopied(p.id); setTimeout(() => setCopied(""), 1500); }}>
                     {copied === p.id ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}Link</button>
+                  {p.published
+                    ? <button className="btn-ghost btn-sm" onClick={() => togglePublish(p)}><EyeOff className="h-3.5 w-3.5" />Unpublish</button>
+                    : <button className="btn-ghost btn-sm" onClick={() => togglePublish(p)}><Globe className="h-3.5 w-3.5" />Publish</button>}
                   <button className="btn-ghost btn-sm" onClick={() => duplicate(p)}>Duplicate</button>
-                  <button className="btn-danger btn-sm ml-auto" onClick={() => remove(p)} aria-label="Delete"><Trash2 className="h-3.5 w-3.5" /></button>
+                  <button className={"btn-sm ml-auto " + (canDelete ? "btn-danger" : "btn-ghost text-ink/40")} onClick={() => remove(p)}
+                    aria-label="Delete" title={canDelete ? "Delete" : "Deleting pages is available on the paid plan"}>
+                    {canDelete ? <Trash2 className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />}</button>
                 </div>
               </div>
             );
@@ -176,6 +191,17 @@ export default function Pages() {
           <div className="flex flex-wrap justify-center gap-2">
             {!paid && <Link to="/app/billing" className="btn-primary">Pay ৳500/month by bKash</Link>}
             <button className="btn-ghost" onClick={() => setLimitOpen(false)}>Not now</button>
+          </div>
+        </div>
+      </Modal>
+      <Modal open={delLocked} onClose={() => setDelLocked(false)} title="You can't delete this page on the free trial">
+        <div className="space-y-4">
+          <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-tile text-wine-700"><Lock className="h-6 w-6" /></div>
+          <p className="text-center text-mut">On the free trial you can <b className="text-ink">edit</b> your landing page as much as you like: change the product, photos, text and link. Deleting pages is available after you pay for the plan.</p>
+          <p className="text-center font-bn text-sm text-mut">ফ্রি ট্রায়ালে পেজ ডিলিট করা যায় না, তবে যত খুশি এডিট করতে পারবেন। প্ল্যান কিনলে পেজ ডিলিট করতে পারবেন এবং ৫টি পর্যন্ত পেজ বানাতে পারবেন।</p>
+          <div className="flex flex-wrap justify-center gap-2">
+            <Link to="/app/billing" className="btn-primary">Pay ৳500/month by bKash</Link>
+            <button className="btn-ghost" onClick={() => setDelLocked(false)}>OK</button>
           </div>
         </div>
       </Modal>
