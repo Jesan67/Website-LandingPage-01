@@ -4,6 +4,7 @@ import { ArrowLeftRight, CreditCard, FileStack, LayoutDashboard, LifeBuoy, LogOu
 import { useAuth } from "../lib/auth";
 import { supabase } from "../lib/supabase";
 import { Logo, PageLoader } from "../components/ui";
+import { NotificationBell } from "../components/NotificationBell";
 
 const NAV = [
   { to: "/admin", label: "Overview", icon: LayoutDashboard, end: true },
@@ -63,7 +64,10 @@ export default function AdminLayout() {
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-line bg-white/90 px-4 backdrop-blur lg:px-8">
           <button className="rounded-lg p-2 lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Menu className="h-5 w-5" /></button>
           <span className="chip bg-ink px-3 py-1.5 text-xs text-white">Super Admin</span>
-          <span className="hidden text-sm text-mut sm:block">{new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Dhaka" })}</span>
+          <div className="flex items-center gap-3">
+            <span className="hidden text-sm text-mut sm:block">{new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Dhaka" })}</span>
+            <NotificationBell userId={session.user.id} audience="admin" />
+          </div>
         </header>
         <main className="mx-auto max-w-7xl px-4 py-6 lg:px-8"><Outlet /></main>
       </div>

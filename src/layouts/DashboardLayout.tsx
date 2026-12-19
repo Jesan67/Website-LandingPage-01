@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { planStatus, useAuth } from "../lib/auth";
 import { Logo, PageLoader } from "../components/ui";
+import { NotificationBell } from "../components/NotificationBell";
 
 const NAV = [
   { to: "/app", label: "Dashboard", icon: LayoutDashboard, end: true },
@@ -81,9 +82,12 @@ export default function DashboardLayout() {
           <div className="hidden text-sm text-ink/55 lg:block">
             {new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Dhaka" })}
           </div>
+          <div className="flex items-center gap-1.5">
+          <NotificationBell userId={session.user.id} audience="seller" />
           <Link to="/app/billing" className={"chip px-3 py-1.5 text-xs " + (plan.active ? (plan.onTrial ? "bg-tile text-wine-700" : "bg-emerald-100 text-emerald-800") : "bg-red-100 text-red-700")}>
             {plan.active ? `${plan.label} · ${plan.daysLeft} day${plan.daysLeft === 1 ? "" : "s"} left` : plan.label + " · Pay to go live"}
           </Link>
+          </div>
         </header>
         {!plan.active && (
           <div className="border-b border-red-200 bg-red-50 px-4 py-2.5 text-center text-sm text-red-800 lg:px-8">
