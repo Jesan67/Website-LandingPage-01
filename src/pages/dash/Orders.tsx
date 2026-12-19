@@ -18,7 +18,7 @@ export function FraudBadge({ f }: { f: Fraud }) {
   return (
     <div className={"rounded-xl border p-3 text-sm " + cls}>
       <p className="font-semibold">{risk === "high" ? "⚠️ High risk number" : risk === "medium" ? "Check before sending" : "✅ Looks safe"}</p>
-      <p className="mt-1">On StoreForge Pages: {f.total} order{f.total === 1 ? "" : "s"} with {f.sellers} seller{f.sellers === 1 ? "" : "s"} · {f.delivered} delivered · {f.cancelled} cancelled · {f.returned} returned{rate !== null && ` · ${rate}% success`}</p>
+      <p className="mt-1">On StoreForge Landing Pages: {f.total} order{f.total === 1 ? "" : "s"} with {f.sellers} seller{f.sellers === 1 ? "" : "s"} · {f.delivered} delivered · {f.cancelled} cancelled · {f.returned} returned{rate !== null && ` · ${rate}% success`}</p>
       {f.pathao && <p className="mt-1">Pathao: {f.pathao.success_rate ?? "?"}% success{f.pathao.total !== null && ` (${f.pathao.delivered}/${f.pathao.total} delivered)`}{f.pathao.rating && ` · ${f.pathao.rating}`}</p>}
     </div>
   );

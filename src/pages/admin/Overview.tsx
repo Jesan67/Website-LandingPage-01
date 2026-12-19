@@ -27,7 +27,7 @@ export default function Overview() {
 
   return (
     <>
-      <PageHeader title="Overview" text="How StoreForge Pages is doing across all sellers." />
+      <PageHeader title="Overview" text="How StoreForge Landing Pages is doing across all sellers." />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Your income" value={taka(stats.revenue)} sub="approved bKash payments" accent="#6b0f1e" />
         <StatCard label="Sellers" value={stats.sellers} sub={`${counts.paid} paid · ${counts.trial} on trial`} />

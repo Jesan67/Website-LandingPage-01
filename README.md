@@ -1,4 +1,4 @@
-# StoreForge Pages
+# StoreForge Landing Pages
 
 A landing-page builder for Bangladeshi Facebook sellers, in the StoreForge wine-red style.
 Sellers sign up (7-day free trial), pick a Bangla template, edit sections, publish, and take Cash on Delivery orders.

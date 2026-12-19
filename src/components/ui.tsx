@@ -93,7 +93,7 @@ export function Logo({ light = false }: { light?: boolean }) {
       <span className="grid h-9 w-9 place-items-center rounded-xl bg-wine-700 text-white shadow-wine"><ShoppingBag className="h-[18px] w-[18px]" /></span>
       <span className="leading-none">
         <b className={"block text-[19px] font-bold tracking-tight " + (light ? "text-white" : "text-wine-700")}>StoreForge</b>
-        <small className={"mt-0.5 block text-[10px] font-semibold uppercase tracking-[.2em] " + (light ? "text-white/60" : "text-mut")}>Pages</small>
+        <small className={"mt-0.5 block text-[10px] font-semibold uppercase tracking-[.2em] " + (light ? "text-white/60" : "text-mut")}>Landing Pages</small>
       </span>
     </span>
   );

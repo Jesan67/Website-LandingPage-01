@@ -1,4 +1,4 @@
--- StoreForge Pages: landing-page builder for Bangladeshi sellers
+-- StoreForge Landing Pages: landing-page builder for Bangladeshi sellers
 -- Run order: 001_schema.sql, then 002_functions.sql
 
 create extension if not exists pgcrypto;

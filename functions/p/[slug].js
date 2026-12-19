@@ -28,7 +28,7 @@ export async function onRequestGet({ request, env, params }) {
   const was = meta.compare_price && meta.compare_price > meta.price ? ` (আগে ৳${bn(meta.compare_price)})` : "";
   const title = meta.title + (price ? ` — ${price}` : "");
   const desc = `${meta.description || ""}${price ? ` · দাম ${price}${was}` : ""} · ক্যাশ অন ডেলিভারি`;
-  const image = meta.image || `${url.origin}/og-image.png`;
+  const image = meta.image || `${url.origin}/og-image.png?v=2`;
   const canonical = `${url.origin}${url.pathname}`;
   const tags = `
 <meta name="description" content="${esc(desc)}">
